@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>DO ZWE1 (P2B2) &amp; ZRP1 (CN) per Toko</title>
+<meta name="claude:search" content="Alat web untuk mengunggah file Excel Delivery Order, memilih tipe dokumen ZWE1 dan ZRP1, lalu mengelompokkan dan menyortir per kode toko dengan kode item, nama item, dan qty. Ada rekap item, data datar, dan ekspor ke Excel. Tampilan lembut dengan font umum.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#434a57;--muted:#7d8696;--line:#e4e7ec;--accent:#6f93bb;--accentbg:#e9f0f7;--a1:#f4ead3;--a1t:#8a6d2f;--a2:#dff0e4;--a2t:#4f7d5c;--a3:#ececf3;--a3t:#6a6a88;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#252a31;--card:#2d333b;--text:#d3d8e0;--muted:#98a1ae;--line:#3a414b;--accent:#8aaed3;--accentbg:#34414f;--a1:#4a4333;--a1t:#e0c98f;--a2:#33433a;--a2t:#a6cfb2;--a3:#3a3b4a;--a3t:#b5b5d0}}
+:root[data-theme="dark"]{--bg:#252a31;--card:#2d333b;--text:#d3d8e0;--muted:#98a1ae;--line:#3a414b;--accent:#8aaed3;--accentbg:#34414f;--a1:#4a4333;--a1t:#e0c98f;--a2:#33433a;--a2t:#a6cfb2;--a3:#3a3b4a;--a3t:#b5b5d0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:20px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);cursor:pointer;background:var(--card)}
+.drop:hover{background:var(--accentbg)}
+button,select,input[type=text],input[type=search]{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}
+button.pri{background:var(--accentbg);border-color:var(--accent)}
+button.on{background:var(--accentbg);border-color:var(--accent);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grow{flex:1;min-width:150px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-size:13px;user-select:none}
+.chip.on{background:var(--accentbg);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:19px;font-weight:600}
+.stat span{font-size:12px;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+summary{padding:10px 14px;cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+summary .k{font-weight:600}
+summary .m{color:var(--muted);font-size:13px}
+.tw{overflow-x:auto;padding:0 14px 12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right}
+.b{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px}
+.t-ZWE1{background:var(--a1);color:var(--a1t)}.t-ZRP1{background:var(--a2);color:var(--a2t)}.t-x{background:var(--a3);color:var(--a3t)}
+.na{color:var(--muted);font-style:italic}
+.arm{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;background:var(--accentbg)}
+td input{width:210px;padding:4px 8px}
+.msg{font-size:13px;color:var(--muted);margin:6px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>DO ZWE1 (P2B2) &amp; ZRP1 (CN) per Toko</h1>
+<div class="sub">Unggah file Delivery Order, pilih tipe dokumen, lalu lihat pengelompokan per kode toko beserta kode item, nama item, dan qty.</div>
+
+<div class="drop" id="drop">Klik atau seret file DO (.xlsx) ke sini<input type="file" id="f" accept=".xlsx,.xls,.csv" class="hide"></div>
+<div class="msg" id="msg"></div>
+
+<div id="app" class="hide">
+ <div class="card">
+  <div class="msg" style="margin-top:0">Tipe dokumen</div>
+  <div class="row" id="types"></div>
+  <div class="row" style="margin-top:10px">
+   <input type="search" id="q" class="grow" placeholder="Cari kode toko, kode item, nama item, atau no. DO">
+   <select id="sort"><option value="kode">Urut kode toko</option><option value="qty">Urut qty terbanyak</option><option value="arm">Urut armada</option></select>
+  </div>
+ </div>
+ <div class="card"><div class="row"><button id="rb" class="pri">Unggah Route Usulan</button><input type="file" id="rf" accept=".xlsx,.xls,.csv" class="hide"><span class="msg" id="rm">Opsional: mencocokkan toko dengan armada, sopir, dan rit lewat kode toko (Consignee).</span></div></div>
+ <div class="stats" id="stats"></div>
+ <div class="row" style="margin-bottom:10px">
+  <button data-v="toko" class="on">Per Toko</button>
+  <button data-v="arm">Per Armada</button>
+  <button data-v="item">Rekap Item</button>
+  <button data-v="flat">Data Datar</button>
+  <span class="grow"></span>
+  <button id="ex" class="pri">Ekspor Excel</button>
+ </div>
+ <div id="out"></div>
+ <div class="card" style="margin-top:14px">
+  <div class="msg" style="margin-top:0">File DO tidak memuat nama item, hanya kode. Unggah file master (kolom kode, nama, Pcs/Crt, dan Pcs/Box) untuk nama item dan konversi CTN/PAK, atau isi nama langsung di tab Rekap Item. Nama tersimpan di browser ini.</div>
+  <div class="row"><button id="mb">Unggah master item</button><input type="file" id="mf" accept=".xlsx,.xls,.csv" class="hide"><span class="msg" id="mm"></span></div>
+ </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('id-ID');
+let rows=[],sel=new Set(),view='toko',q='',sortBy='kode',names={},route=new Map();
+try{names=JSON.parse(localStorage.getItem('nama_item')||'{}')}catch(e){}
+const saveN=()=>{try{localStorage.setItem('nama_item',JSON.stringify(names))}catch(e){}};
+const nm=c=>names[c]||'';
+let konv={};try{konv=JSON.parse(localStorage.getItem('konv_item')||'{}')}catch(e){}
+const saveK=()=>{try{localStorage.setItem('konv_item',JSON.stringify(konv))}catch(e){}};
+let tol=1;
+function cv(item,qty,uom){const k=konv[item];if(!k)return'';const p=uom==='PCS'?qty:uom==='CTN'&&k.crt?qty*k.crt:uom==='PAC'&&k.box?qty*k.box:null;if(p===null)return'';const o=[];let r=p,gap=0;
+ if(k.crt>0){let c=Math.floor(r/k.crt);r-=c*k.crt;if(tol<1&&k.crt>1&&r>0&&r>=k.crt*tol){c++;gap+=k.crt-r;r=0}if(c)o.push(c+' CTN')}
+ if(r>0&&k.box>0){let b=Math.floor(r/k.box);r-=b*k.box;if(tol<1&&k.box>1&&r>0&&r>=k.box*tol){b++;gap+=k.box-r;r=0}if(b)o.push(b+' PAK')}
+ if(r>0||!o.length)o.push(fmt(r)+' PCS');return o.join(' ')+(gap?' (kurang '+fmt(gap)+' PCS)':'')}
+const AL={ZWE1:'P2B2',ZRP1:'CN'},lab=t=>AL[t]?t+' ('+AL[t]+')':t;
+const badge=t=>'<span class="b '+(t==='ZWE1'||t==='ZRP1'?'t-'+t:'t-x')+'">'+esc(lab(t))+'</span>';
+const totStr=o=>Object.entries(o).map(([u,v])=>fmt(v)+' '+esc(u)).join(' · ');
+const readFile=(file,cb)=>{const r=new FileReader();r.onload=e=>cb(XLSX.read(e.target.result,{type:'array'}));r.readAsArrayBuffer(file)};
+
+$('#drop').onclick=()=>$('#f').click();
+$('#drop').ondragover=e=>e.preventDefault();
+$('#drop').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])open(e.dataTransfer.files[0])};
+$('#f').onchange=e=>{if(e.target.files[0])open(e.target.files[0])};
+
+function open(file){
+ $('#msg').textContent='Membaca '+file.name+'…';
+ readFile(file,wb=>{
+  const js=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  rows=js.map(r=>{const o={};for(const k in r)o[k.trim().toLowerCase()]=r[k];
+   return{do:String(o['delivery order id']||''),tipe:String(o['doc type id']||'').trim().toUpperCase(),toko:String(o['sold to customer id']||'').trim(),item:String(o['product id']||'').trim(),qty:Number(o['qty'])||0,uom:String(o['uom id']||'').trim()||'-',route:String(o['route']||''),st:String(o['status id']||'').trim()}})
+   .filter(r=>r.toko&&r.item&&r.tipe);
+  const c21=rows.filter(r=>r.st==='21').length,c9=rows.filter(r=>r.st==='9').length;rows=rows.filter(r=>r.st!=='21'&&r.st!=='9');
+  if(!rows.length){$('#msg').textContent='Kolom Doc Type ID, Sold To Customer ID, Product ID, dan Qty tidak ditemukan di file ini.';return}
+  const cnt={};rows.forEach(r=>cnt[r.tipe]=(cnt[r.tipe]||0)+1);
+  sel=new Set(['ZWE1','ZRP1'].filter(t=>cnt[t]));
+  if(!sel.size)sel=new Set(Object.keys(cnt)[0]?[Object.keys(cnt)[0]]:[]);
+  $('#types').innerHTML=Object.keys(cnt).sort().map(t=>'<span class="chip'+(sel.has(t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(lab(t))+' <small>('+cnt[t]+' baris)</small></span>').join('');
+  $('#app').classList.remove('hide');
+  $('#msg').textContent=file.name+' · '+rows.length+' baris dibaca'+(c21?' · '+c21+' baris cancel (Status 21)':'')+(c9?' · '+c9+' baris complete (Status 9)':'')+(c21||c9?' dikeluarkan':'');
+  render();
+ });
+}
+$('#types').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);c.classList.toggle('on');render()};
+$('#q').oninput=e=>{q=e.target.value;render()};
+$('#sort').onchange=e=>{sortBy=e.target.value;render()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));render()});
+
+function calc(){
+ const ql=q.trim().toLowerCase();
+ const f=rows.filter(r=>sel.has(r.tipe)&&(!ql||[r.toko,r.item,nm(r.item),r.do].some(x=>x.toLowerCase().includes(ql))));
+ const tk=new Map(),it=new Map();
+ for(const r of f){
+  let t=tk.get(r.toko);if(!t){t={kode:r.toko,route:new Set(),dos:new Set(),items:new Map(),tot:{},sum:0};tk.set(r.toko,t)}
+  t.route.add(r.route);t.dos.add(r.do);t.sum+=r.qty;t.tot[r.uom]=(t.tot[r.uom]||0)+r.qty;
+  const k=r.tipe+'|'+r.item+'|'+r.uom;let x=t.items.get(k);if(!x){x={tipe:r.tipe,item:r.item,uom:r.uom,qty:0};t.items.set(k,x)}x.qty+=r.qty;
+  const k2=r.item+'|'+r.uom;let y=it.get(k2);if(!y){y={item:r.item,uom:r.uom,qty:0,toko:new Set()};it.set(k2,y)}y.qty+=r.qty;y.toko.add(r.toko);
+ }
+ let tl=[...tk.values()];
+ tl.forEach(t=>t.arm=route.get(t.kode)||null);
+ const ak=t=>t.arm?t.arm.kend+'|'+String(t.arm.rit).padStart(3,'0')+'|'+String(t.arm.urut).padStart(4,'0'):'~';
+ tl.sort(sortBy==='qty'?(a,b)=>b.sum-a.sum||a.kode.localeCompare(b.kode):sortBy==='arm'?(a,b)=>ak(a).localeCompare(ak(b))||a.kode.localeCompare(b.kode):(a,b)=>a.kode.localeCompare(b.kode));
+ tl.forEach(t=>t.list=[...t.items.values()].sort((a,b)=>a.tipe.localeCompare(b.tipe)||a.item.localeCompare(b.item)));
+ const il=[...it.values()].sort((a,b)=>a.item.localeCompare(b.item)||a.uom.localeCompare(b.uom));
+ const flat=[];tl.forEach(t=>t.list.forEach(x=>flat.push({toko:t.kode,route:[...t.route].join(', '),arm:t.arm,...x})));
+ const tot={};f.forEach(r=>tot[r.uom]=(tot[r.uom]||0)+r.qty);
+ return{f,tl,il,flat,tot,dos:new Set(f.map(r=>r.do)).size,noarm:tl.filter(t=>!t.arm).length};
+}
+
+function render(){
+ const d=calc();
+ $('#stats').innerHTML='<div class="stat"><b>'+d.tl.length+'</b><span>Toko</span></div><div class="stat"><b>'+d.dos+'</b><span>Delivery Order</span></div><div class="stat"><b>'+new Set(d.f.map(r=>r.item)).size+'</b><span>Item unik</span></div><div class="stat"><b>'+(totStr(d.tot)||'0')+'</b><span>Total qty</span></div>'+(route.size?'<div class="stat"><b>'+d.noarm+'</b><span>Toko tanpa armada</span></div>':'');
+ const o=$('#out');
+ if(!d.f.length){o.innerHTML='<div class="card msg">Tidak ada data untuk pilihan ini.</div>';return}
+ const nmc=c=>nm(c)?esc(nm(c)):'<span class="na">belum ada nama</span>';
+ const armB=t=>t.arm?'<span class="arm">'+esc(t.arm.kend)+' · Rit '+esc(t.arm.rit)+'</span>':(route.size?'<span class="b t-x">tanpa armada</span>':'');
+ if(view==='toko'){
+  o.innerHTML='<div class="row" style="margin-bottom:8px"><button id="oa">Buka semua</button><button id="ca">Tutup semua</button></div>'+d.tl.map(t=>
+   '<details><summary><span class="k">'+esc(t.kode)+'</span>'+armB(t)+'<span class="m">'+esc([...t.route].join(', '))+' · '+t.dos.size+' DO · '+t.list.length+' baris · '+totStr(t.tot)+'</span></summary><div class="tw"><table><tr><th>Tipe</th><th>Kode item</th><th>Nama item</th><th class="n">Qty</th><th>Uom</th><th>Konversi</th></tr>'+
+   t.list.map(x=>'<tr><td>'+badge(x.tipe)+'</td><td>'+esc(x.item)+'</td><td>'+nmc(x.item)+'</td><td class="n">'+fmt(x.qty)+'</td><td>'+esc(x.uom)+'</td><td>'+cv(x.item,x.qty,x.uom)+'</td></tr>').join('')+'</table></div></details>').join('');
+  $('#oa').onclick=()=>o.querySelectorAll('details').forEach(x=>x.open=true);
+  $('#ca').onclick=()=>o.querySelectorAll('details').forEach(x=>x.open=false);
+ }else if(view==='arm'){
+  const g=new Map();
+  d.tl.forEach(t=>{const k=t.arm?t.arm.kend+'|'+t.arm.rit:'~';let x=g.get(k);if(!x){x={arm:t.arm,list:[],tot:{}};g.set(k,x)}x.list.push(t);for(const u in t.tot)x.tot[u]=(x.tot[u]||0)+t.tot[u]});
+  const gk=x=>x.arm?x.arm.kend+String(x.arm.rit).padStart(3,'0'):'~';
+  const gl=[...g.values()].sort((a,b)=>gk(a).localeCompare(gk(b)));
+  gl.forEach(x=>x.list.sort((a,b)=>(a.arm?+a.arm.urut:0)-(b.arm?+b.arm.urut:0)||a.kode.localeCompare(b.kode)));
+  o.innerHTML=(route.size?'':'<div class="card msg">Unggah Route Usulan dulu agar toko dicocokkan dengan armada.</div>')+gl.map(x=>'<details open><summary><span class="k">'+(x.arm?esc(x.arm.kend)+' · Rit '+esc(x.arm.rit):'Belum ada armada')+'</span><span class="m">'+(x.arm?esc(x.arm.sopir)+' · '+esc(x.arm.kat)+' · ':'')+x.list.length+' toko · '+totStr(x.tot)+'</span></summary><div class="tw"><table><tr><th class="n">Urut</th><th>Kode toko</th><th>Nama toko</th><th>Tipe</th><th>Kode item</th><th>Nama item</th><th class="n">Qty</th><th>Uom</th><th>Konversi</th></tr>'+x.list.map(t=>t.list.map((y,i)=>'<tr><td class="n">'+(i||!t.arm?'':esc(t.arm.urut))+'</td><td>'+(i?'':esc(t.kode))+'</td><td>'+(i||!t.arm?'':esc(t.arm.toko))+'</td><td>'+badge(y.tipe)+'</td><td>'+esc(y.item)+'</td><td>'+nmc(y.item)+'</td><td class="n">'+fmt(y.qty)+'</td><td>'+esc(y.uom)+'</td><td>'+cv(y.item,y.qty,y.uom)+'</td></tr>').join('')).join('')+'</table></div></details>').join('');
+ }else if(view==='item'){
+  o.innerHTML='<div class="card tw" style="padding-top:8px"><table><tr><th>Kode item</th><th>Nama item (bisa diisi)</th><th class="n">Total qty</th><th>Uom</th><th>Konversi</th><th class="n">Jml toko</th></tr>'+
+   d.il.map(x=>'<tr><td>'+esc(x.item)+'</td><td><input type="text" data-i="'+esc(x.item)+'" value="'+esc(nm(x.item))+'" placeholder="isi nama"></td><td class="n">'+fmt(x.qty)+'</td><td>'+esc(x.uom)+'</td><td>'+cv(x.item,x.qty,x.uom)+'</td><td class="n">'+x.toko.size+'</td></tr>').join('')+'</table></div>';
+ }else{
+  o.innerHTML='<div class="card tw" style="padding-top:8px"><table><tr><th>Kode toko</th><th>Armada</th><th>Rit</th><th>Route</th><th>Tipe</th><th>Kode item</th><th>Nama item</th><th class="n">Qty</th><th>Uom</th><th>Konversi</th></tr>'+
+   d.flat.map(x=>'<tr><td>'+esc(x.toko)+'</td><td>'+(x.arm?esc(x.arm.kend):'-')+'</td><td>'+(x.arm?esc(x.arm.rit):'-')+'</td><td>'+esc(x.route)+'</td><td>'+badge(x.tipe)+'</td><td>'+esc(x.item)+'</td><td>'+nmc(x.item)+'</td><td class="n">'+fmt(x.qty)+'</td><td>'+esc(x.uom)+'</td><td>'+cv(x.item,x.qty,x.uom)+'</td></tr>').join('')+'</table></div>';
+ }
+}
+$('#out').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;const v=e.target.value.trim();v?names[i]=v:delete names[i];saveN()});
+
+$('#mb').onclick=()=>$('#mf').click();
+$('#mf').onchange=e=>{const file=e.target.files[0];if(!file)return;
+ readFile(file,wb=>{
+  const sn=wb.SheetNames.find(s=>/master/i.test(s))||wb.SheetNames[0];
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+  let hr=a.slice(0,20).findIndex(r=>r.some(x=>/pcs\s*\/\s*(crt|ctn)/i.test(String(x))));if(hr<0)hr=0;
+  if(a.length<2){$('#mm').textContent='File master kosong.';return}
+  const h=a[hr].map(x=>String(x).toLowerCase());
+  let ci=h.findIndex(x=>/kode|code|product|material|item id|sku/.test(x)),ni=h.findIndex(x=>/nama|name|desc|deskripsi/.test(x));
+  if(ci<0)ci=0;if(ni<0||ni===ci)ni=ci===0?1:0;
+  const ki=h.findIndex(x=>/pcs\s*\/\s*(crt|ctn|karton)/.test(x)),bi=h.findIndex(x=>/pcs\s*\/\s*(box|pak|pack)/.test(x));let n=0,m=0;
+  a.slice(hr+1).forEach(r=>{const c=String(r[ci]).trim(),v=String(r[ni]).trim();if(c&&v){names[c]=v;n++}if(c&&(ki>=0||bi>=0)){const crt=ki>=0?Number(r[ki])||0:0,box=bi>=0?Number(r[bi])||0:0;if(crt||box){konv[c]={crt,box};m++}}});
+  saveN();saveK();$('#mm').textContent=n+' nama item dimuat, '+(m?m+' konversi CTN/PAK dimuat':'konversi tidak ditemukan (butuh kolom Pcs/Crt dan Pcs/Box)');if(rows.length)render();
+ });
+};
+
+$('#rb').onclick=()=>$('#rf').click();
+$('#rf').onchange=e=>{const file=e.target.files[0];if(!file)return;
+ readFile(file,wb=>{
+  const js=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  route=new Map();let n=0;
+  js.forEach(r=>{const o={};for(const k in r)o[k.trim().toLowerCase()]=r[k];
+   const c=String(o['consignee']||'').trim();if(!c||route.has(c))return;
+   route.set(c,{kend:String(o['kendaraan']||'').trim(),sopir:String(o['sopir']||'').trim(),rit:String(o['rit']||'').trim(),kat:String(o['kategori']||'').trim(),urut:String(o['urutan']||'').trim(),toko:String(o['toko']||'').trim()});n++});
+  if(!n){$('#rm').textContent='Kolom Consignee dan Kendaraan tidak ditemukan.';return}
+  const dt=new Set(rows.filter(r=>sel.has(r.tipe)).map(r=>r.toko));
+  const hit=[...dt].filter(t=>route.has(t)).length;
+  $('#rm').textContent=n+' toko di route · '+hit+' dari '+dt.size+' toko terpilih ditemukan';
+  view='arm';document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v==='arm'));render();
+ });
+};
+
+async function save(blob,fn){
+ try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:fn,data:blob});return}}catch(e){if(e&&e.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();
+}
+$('#ex').onclick=()=>{
+ const d=calc();
+ const w1=[['Kode Toko','Kendaraan','Sopir','Rit','Route','Tipe','Kode Item','Nama Item','Qty','Uom','Konversi (CTN/PAK/PCS)']].concat(d.flat.map(x=>[x.toko,x.arm?x.arm.kend:'',x.arm?x.arm.sopir:'',x.arm?x.arm.rit:'',x.route,lab(x.tipe),x.item,nm(x.item),x.qty,x.uom,cv(x.item,x.qty,x.uom)]));
+ const w2=[['Kode Item','Nama Item','Total Qty','Uom','Konversi (CTN/PAK/PCS)','Jumlah Toko']].concat(d.il.map(x=>[x.item,nm(x.item),x.qty,x.uom,cv(x.item,x.qty,x.uom),x.toko.size]));
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(w1),'Per Toko');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(w2),'Rekap Item');
+ if(route.size){const ak=x=>x.arm?x.arm.kend+String(x.arm.rit).padStart(3,'0')+String(x.arm.urut).padStart(4,'0'):'~';
+  const w3=[['Kendaraan','Sopir','Rit','Urutan','Kode Toko','Nama Toko','Tipe','Kode Item','Nama Item','Qty','Uom','Konversi (CTN/PAK/PCS)']].concat([...d.flat].sort((a,b)=>ak(a).localeCompare(ak(b))||a.toko.localeCompare(b.toko)).map(x=>[x.arm?x.arm.kend:'Belum ada armada',x.arm?x.arm.sopir:'',x.arm?x.arm.rit:'',x.arm?x.arm.urut:'',x.toko,x.arm?x.arm.toko:'',lab(x.tipe),x.item,nm(x.item),x.qty,x.uom,cv(x.item,x.qty,x.uom)]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(w3),'Per Armada');}
+ const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+ save(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'DO_'+[...sel].join('_')+'_per_toko.xlsx');
+};
+</script>
+</body>
+</html>
